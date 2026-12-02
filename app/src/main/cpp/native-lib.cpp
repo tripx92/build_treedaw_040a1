@@ -195,7 +195,6 @@ jint JNI_FN(bounce)(JNIEnv*, jclass, jint source, jint srcTrack, jint startScene
 }
 
 void JNI_FN(cancelRender)(JNIEnv*, jclass) { g.eng.cancel.store(true); }
-
 jstring JNI_FN(evalStrudel)(JNIEnv* env, jclass, jstring jcode, jfloatArray meta, jfloatArray notesOut) {
     const char* c = env->GetStringUTFChars(jcode, nullptr);
     std::string code = c ? c : "";
