@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -59,11 +60,11 @@ fun UiState.arrSetRecord(on: Boolean) {
     arr.recording = on
     if (on) {
         arr.active = false; Native.c(Native.OP_ARR_REC, 1); arr.openRec.clear()
-        val b = snap
+        val b = ui.beat
         for (t in tracks) if (!t.isGroup && t.playing >= 0) arr.openRec[t.id] = t.playing to b
         if (!playing) Native.c(Native.OP_PLAY)
     } else {
-        val b = snap
+        val b = ui.beat
         for ((tid, pr) in arr.openRec) { val l = b - pr.second; if (l > 0.05f) arr.places.add(Placement(tid, pr.first, pr.second, l)) }
         arr.openRec.clear(); Native.c(Native.OP_ARR_REC, 0); pushArrangement()
     }
@@ -86,7 +87,7 @@ fun UiState.pollArrEvents() {
 fun UiState.arrRecordAuto(tid: Int, param: Int, raw: Float) {
     if (!arr.recording || param !in 0..4) return
     val v = if (param == 1) (raw + 1f) / 2f else raw
-    val b = snap; val list = arr.lanes.getOrPut(tid to param) { mutableStateListOf() }
+    val b = ui.beat; val list = arr.lanes.getOrPut(tid to param) { mutableStateListOf() }
     val i = list.indexOfFirst { abs(it.beat - b) < 0.06f }
     if (i >= 0) list[i] = AutoPt(b, v) else list.add(AutoPt(b, v))
     list.sortBy { it.beat }; pushArrangement()
@@ -137,7 +138,7 @@ fun ArrangeView(ui: UiState, modifier: Modifier = Modifier) {
                         drawLine(Pal.line, Offset(x, 0f), Offset(x, size.height), 1f)
                         b += 4f; bar++
                     }
-                    ui.tick; val ph = ui.snap * beatPx
+                    ui.tick; val ph = ui.beat * beatPx
                     drawLine(Pal.orange, Offset(ph, 0f), Offset(ph, size.height), 2f)
                 }
             }
@@ -230,7 +231,7 @@ fun ArrangeView(ui: UiState, modifier: Modifier = Modifier) {
                         drawRect(Color.White.copy(alpha = 0.5f), Offset(x, y + 1f), Size(w, rowPx - 3f), style = Stroke(1f))
                         drawRect(Color.White, Offset(x + w - 4f, y + 3f), Size(3f, rowPx - 7f))
                     }
-                    val ph = ui.snap * beatPx
+                    val ph = ui.beat * beatPx
                     drawLine(Pal.orange, Offset(ph, 0f), Offset(ph, size.height), 2f)
                 }
             }
