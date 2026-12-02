@@ -229,6 +229,7 @@ class TrackUi(val id: Int, name0: String, val type: Int, parent0: Int, color0: I
     fun instParam(p: Int) = cfg[25 + p]
     fun modCfg(s: Int) = FloatArray(13) { cfg[80 + s * 13 + it] }
     fun routeCfg(r: Int) = FloatArray(5) { cfg[132 + r * 5 + it] }
+    val arm get() = cfg[10] > 0.5f
 }
 class UiState(val ctx: Context, val scope: CoroutineScope) {
     val tracks = mutableStateListOf<TrackUi>()
