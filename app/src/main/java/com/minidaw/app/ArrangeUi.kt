@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -60,11 +59,11 @@ fun UiState.arrSetRecord(on: Boolean) {
     arr.recording = on
     if (on) {
         arr.active = false; Native.c(Native.OP_ARR_REC, 1); arr.openRec.clear()
-        val b = ui.beat
+        val b = beat
         for (t in tracks) if (!t.isGroup && t.playing >= 0) arr.openRec[t.id] = t.playing to b
         if (!playing) Native.c(Native.OP_PLAY)
     } else {
-        val b = ui.beat
+        val b = beat
         for ((tid, pr) in arr.openRec) { val l = b - pr.second; if (l > 0.05f) arr.places.add(Placement(tid, pr.first, pr.second, l)) }
         arr.openRec.clear(); Native.c(Native.OP_ARR_REC, 0); pushArrangement()
     }
@@ -87,15 +86,15 @@ fun UiState.pollArrEvents() {
 fun UiState.arrRecordAuto(tid: Int, param: Int, raw: Float) {
     if (!arr.recording || param !in 0..4) return
     val v = if (param == 1) (raw + 1f) / 2f else raw
-    val b = ui.beat; val list = arr.lanes.getOrPut(tid to param) { mutableStateListOf() }
+    val b = beat; val list = arr.lanes.getOrPut(tid to param) { mutableStateListOf() }
     val i = list.indexOfFirst { abs(it.beat - b) < 0.06f }
     if (i >= 0) list[i] = AutoPt(b, v) else list.add(AutoPt(b, v))
     list.sortBy { it.beat }; pushArrangement()
 }
 
-fun UiState.captureArrToScene(beat: Float) {
+fun UiState.captureArrToScene(targetBeat: Float) {
     val dst = sceneCount; if (dst >= Native.MAX_SCENES) return
-    for (p in arr.places) if (beat >= p.start && beat < p.start + p.len) Native.duplicateClip(p.track, p.scene, p.track, dst)
+    for (pl in arr.places) if (targetBeat >= pl.start && targetBeat < pl.start + pl.len) Native.duplicateClip(pl.track, pl.scene, pl.track, dst)
     Native.c(Native.OP_SCENE_BPM, dst, f1 = bpm)
     sceneCount = dst + 1; message = "Captured to scene ${dst + 1}"
 }
@@ -244,7 +243,7 @@ fun ArrangeView(ui: UiState, modifier: Modifier = Modifier) {
                 Btn("+ Point at playhead", false, Modifier.width(120.dp).height(20.dp), Pal.yellow) {
                     val c = at.cfg; val raw = floatArrayOf(c[3], (c[4] + 1f) / 2f, c[5], c[6], c[13])[ui.arr.autoParam]
                     val list = ui.arr.lanes.getOrPut(aid to ui.arr.autoParam) { mutableStateListOf() }
-                    list.add(AutoPt(ui.snap, raw)); list.sortBy { it.beat }; ui.pushArrangement()
+                    list.add(AutoPt(ui.beat, raw)); list.sortBy { it.beat }; ui.pushArrangement()
                 }
                 Btn("Clear lane", false, Modifier.width(74.dp).height(20.dp)) { ui.arr.lanes.remove(aid to ui.arr.autoParam); ui.pushArrangement() }
             }
