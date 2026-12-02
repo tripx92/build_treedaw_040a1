@@ -1,7 +1,8 @@
 <resources>
-    <style name="Theme.MiniDAW" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.TreeDAW" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#3E3E42</item>
         <item name="android:statusBarColor">#3E3E42</item>
         <item name="android:navigationBarColor">#3E3E42</item>
     </style>
 </resources>
+
