@@ -67,19 +67,19 @@ fun CodeView(ui: UiState) {
             if (voice >= 0 && t.instType != voice) ui.setInstType(t, voice)
             ui.scope.launch {
                 if (voice >= 0) delay(50)
-                if (voice == 0) ui.setInst(t, 0, meta / 13.99f + 0.01f)
-                ui.setInst(t, 15, (meta * 0.7f).coerceIn(0f, 1f))
-                if (meta > 0f) { ui.setTrack(t, Native.T_STRIP, 1f); ui.setTrack(t, Native.T_CUT, (kotlin.math.ln(meta / 20f) / kotlin.math.ln(1000f)).toFloat().coerceIn(0f, 1f)) }
-                else if (meta > 0f) { ui.setTrack(t, Native.T_STRIP, 2f); ui.setTrack(t, Native.T_CUT, (kotlin.math.ln(meta / 20f) / kotlin.math.ln(1000f)).toFloat().coerceIn(0f, 1f)) }
-                if (meta > 0.5f) {
-                    val div = floatArrayOf(16f, 8f, 4f, 2f, 1f, 0.5f, 0.25f, 0.125f)
-                    val target = meta * 4f
-                    val di = div.indices.minByOrNull { kotlin.math.abs(div[it] - target) } ?: 4
-                    ui.setTrack(t, Native.T_STRIP, 1f); ui.setTrack(t, Native.T_CUT, 0.1f)
-                    ui.setMod(t, 0, 0, 1f); ui.setMod(t, 0, 1, (di + 0.5f) / 8f); ui.setMod(t, 0, 2, meta); ui.setMod(t, 0, 3, 1f)
-                    val amt = ((kotlin.math.ln(meta.coerceAtLeast(25f) / 20f) / kotlin.math.ln(1000f)) - 0.1f).toFloat().coerceIn(0.05f, 0.9f)
-                    ui.setRoute(t, 0, 0, 5, 0, 0, amt)
-                }
+                if (voice == 0) ui.setInst(t, 0, meta[3] / 13.99f + 0.01f)
+ui.setInst(t, 15, (meta[4] * 0.7f).coerceIn(0f, 1f))
+if (meta[5] > 0f) { ui.setTrack(t, Native.T_STRIP, 1f); ui.setTrack(t, Native.T_CUT, (kotlin.math.ln(meta[5] / 20f) / kotlin.math.ln(1000f)).toFloat().coerceIn(0f, 1f)) }
+else if (meta[6] > 0f) { ui.setTrack(t, Native.T_STRIP, 2f); ui.setTrack(t, Native.T_CUT, (kotlin.math.ln(meta[6] / 20f) / kotlin.math.ln(1000f)).toFloat().coerceIn(0f, 1f)) }
+if (meta[7] > 0.5f) {
+    val div = floatArrayOf(16f, 8f, 4f, 2f, 1f, 0.5f, 0.25f, 0.125f)
+    val target = meta[10] * 4f
+    val di = div.indices.minByOrNull { kotlin.math.abs(div[it] - target) } ?: 4
+    ui.setTrack(t, Native.T_STRIP, 1f); ui.setTrack(t, Native.T_CUT, 0.1f)
+    ui.setMod(t, 0, 0, 1f); ui.setMod(t, 0, 1, (di + 0.5f) / 8f); ui.setMod(t, 0, 2, meta[11]); ui.setMod(t, 0, 3, 1f)
+    val amt = ((kotlin.math.ln(meta[9].coerceAtLeast(25f) / 20f) / kotlin.math.ln(1000f)) - 0.1f).toFloat().coerceIn(0.05f, 0.9f)
+    ui.setRoute(t, 0, 0, 5, 0, 0, amt)
+}
             }
             if (run && t.playing != s) ui.press(t, s)
         }
