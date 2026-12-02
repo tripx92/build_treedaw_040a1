@@ -128,7 +128,7 @@ private fun sessionDir(ctx: Context) = File(ctx.filesDir, "sessions").apply { mk
 fun UiState.sessionList(): List<File> = sessionDir(ctx).listFiles { f -> f.extension == "json" }?.sortedByDescending { it.lastModified() } ?: emptyList()
 
 fun UiState.saveSession(rawName: String) {
-    val safe = rawName.trim().ifEmpty { "session" }.replace(Regex("[^a-zA-Z0-9_\-.]"), "_")
+    val safe = rawName.trim().ifEmpty { "session" }.replace(Regex("[^a-zA-Z0-9_.-]"), "_")
     val dir = sessionDir(ctx)
     val media = File(dir, "${safe}_media").apply { mkdirs() }
     val root = JSONObject()
