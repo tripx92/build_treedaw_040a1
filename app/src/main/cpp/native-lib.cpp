@@ -19,7 +19,7 @@ class AudioIO : public oboe::AudioStreamDataCallback, public oboe::AudioStreamEr
 public:
     Engine eng;
     std::shared_ptr<oboe::AudioStream> out, in;
-    oboe::LatencyTuner tuner{nullptr};
+    std::unique_ptr<oboe::LatencyTuner> tuner;
     std::mutex ioMx;
     std::vector<float> inBuf;
     int inCh = 1;
@@ -65,7 +65,7 @@ public:
         if (r != oboe::Result::OK) { LOGI("Out open failed: %s", oboe::convertToText(r)); return false; }
         int burst = out->getFramesPerBurst();
         out->setBufferSizeInFrames(burst * 4);
-        tuner = oboe::LatencyTuner(*out);
+        tuner = std::make_unique<oboe::LatencyTuner>(*out);
         LOGI("Out stream: sr=%d burst=%d buf=%d", out->getSampleRate(), burst, out->getBufferSizeInFrames());
         if (wantIn.load(std::memory_order_acquire)) openInputLocked();
         return out->requestStart() == oboe::Result::OK;
@@ -85,7 +85,7 @@ public:
     }
 
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream*, void* audioData, int32_t frames) override {
-        tuner.tune();
+        if (tuner) tuner->tune();
         const float* inPtr = nullptr;
         if (in && wantIn.load(std::memory_order_acquire) && in->getState() == oboe::StreamState::Started) {
             int need = frames * inCh;
