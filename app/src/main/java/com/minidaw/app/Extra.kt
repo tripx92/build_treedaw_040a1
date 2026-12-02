@@ -99,7 +99,7 @@ fun UiState.pushMarkers(t: TrackUi, s: Int) {
 suspend fun UiState.exportFile(name: String, bits: Int, source: Int, trackId: Int, startScene: Int,
                                beats: Double, tail: Double, pre: Boolean, ign: Boolean, dither: Boolean, norm: Boolean): Int =
     withContext(Dispatchers.IO) {
-        val fn = (name.trim().ifEmpty { "MiniDAW" }).replace(Regex("[^a-zA-Z0-9_\-.]"), "_") + ".wav"
+        val fn = (name.trim().ifEmpty { "MiniDAW" }).replace(Regex("[^a-zA-Z0-9_.-]"), "_") + ".wav"
         val r = ctx.contentResolver
         if (Build.VERSION.SDK_INT >= 29) {
             val cv = ContentValues().apply {
@@ -161,7 +161,8 @@ fun UiState.saveSession(rawName: String) {
     }
     root.put("tracks", ta)
     val aa = JSONArray(); arr.places.forEach { aa.put(JSONArray().put(it.track).put(it.scene).put(it.start.toDouble()).put(it.len.toDouble())) }; root.put("arr", aa)
-    val la = JSONArray(); arr.lanes.forEach { (k, pts) ->
+    val la = JSONArray(); arr.lanes.forEach { entry -> val k = entry.key; val pts = entry.value
+
         val pa = JSONArray(); pts.forEach { pa.put(it.beat.toDouble()); pa.put(it.value.toDouble()) }
         la.put(JSONObject().put("t", k.first).put("p", k.second).put("pts", pa))
     }; root.put("lanes", la)
