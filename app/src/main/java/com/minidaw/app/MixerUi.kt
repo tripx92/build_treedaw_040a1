@@ -31,21 +31,21 @@ fun MixerView(ui: UiState) {
             Text("MASTER", color = Pal.green, fontSize = 10.sp)
             val p = ui.project
             Row(Modifier.height(90.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                VSlider(p, { ui.setMaster(0, it) }, Modifier.width(34.dp).fillMaxHeight(), Pal.green)
-                Meter(ui.masterL, ui.masterR, Modifier.width(14.dp).fillMaxHeight())
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(faderDb(p), color = Pal.text, fontSize = 10.sp)
-                    Btn("Lim", p > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.orange) { ui.setMaster(3, if (p > 0.5f) 0f else 1f) }
-                    Btn("EmptyStop", p > 0.5f, Modifier.fillMaxWidth().height(22.dp)) { ui.setMaster(5, if (p > 0.5f) 0f else 1f) }
-                    Btn("RecQ", p > 0.5f, Modifier.fillMaxWidth().height(22.dp)) { ui.setMaster(6, if (p > 0.5f) 0f else 1f) }
-                }
-            }
-            Text("Crossfader A ↔ B", color = Pal.dim, fontSize = 9.sp)
-            HSlider(p, { ui.setMaster(1, it) }, Modifier.fillMaxWidth().height(14.dp), Pal.orange, 0.5f)
-            Text("Ceiling ${String.format("%.1f", p)} dB", color = Pal.dim, fontSize = 9.sp)
-            HSlider((p + 12f) / 12f, { ui.setMaster(2, -12f + it * 12f) }, Modifier.fillMaxWidth().height(14.dp), Pal.red)
-            Text("Click ${(p * 100).roundToInt()}%", color = Pal.dim, fontSize = 9.sp)
-            HSlider(p, { ui.setMaster(4, it) }, Modifier.fillMaxWidth().height(14.dp))
+                VSlider(p[10], { ui.setMaster(0, it) }, Modifier.width(34.dp).fillMaxHeight(), Pal.green)
+Meter(ui.masterL, ui.masterR, Modifier.width(14.dp).fillMaxHeight())
+Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Text(faderDb(p[10]), color = Pal.text, fontSize = 10.sp)
+    Btn("Lim", p[14] > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.orange) { ui.setMaster(3, if (p[14] > 0.5f) 0f else 1f) }
+    Btn("EmptyStop", p[15] > 0.5f, Modifier.fillMaxWidth().height(22.dp)) { ui.setMaster(5, if (p[15] > 0.5f) 0f else 1f) }
+    Btn("RecQ", p[16] > 0.5f, Modifier.fillMaxWidth().height(22.dp)) { ui.setMaster(6, if (p[16] > 0.5f) 0f else 1f) }
+}
+}
+Text("Crossfader A ↔ B", color = Pal.dim, fontSize = 9.sp)
+HSlider(p[11], { ui.setMaster(1, it) }, Modifier.fillMaxWidth().height(14.dp), Pal.orange, 0.5f)
+Text("Ceiling ${String.format("%.1f", p[13])} dB", color = Pal.dim, fontSize = 9.sp)
+HSlider((p[13] + 12f) / 12f, { ui.setMaster(2, -12f + it * 12f) }, Modifier.fillMaxWidth().height(14.dp), Pal.red)
+Text("Click ${(p[12] * 100).roundToInt()}%", color = Pal.dim, fontSize = 9.sp)
+HSlider(p[12], { ui.setMaster(4, it) }, Modifier.fillMaxWidth().height(14.dp))
         }
     }
 }
@@ -59,33 +59,33 @@ private fun TrackStrip(ui: UiState, t: TrackUi) {
             Text(t.name, color = Color.White, fontSize = 10.sp, maxLines = 1, modifier = Modifier.weight(1f))
             if (t.isGroup) Text(if (t.folded) "▸" else "▾", color = Color.White, fontSize = 11.sp, modifier = Modifier.clickable { t.folded = !t.folded })
         }
-        Chooser(Names.stripType, c.toInt(), { ui.setTrack(t, Native.T_STRIP, it.toFloat()) }, Modifier.fillMaxWidth())
-        ParamRow("Cut", c, "", { ui.setTrack(t, Native.T_CUT, it) }, Pal.orange)
-        ParamRow("Res", c, "", { ui.setTrack(t, Native.T_RES, it) })
-        ParamRow("Drv", c, "", { ui.setTrack(t, Native.T_DRIVE, it) }, Pal.red)
-        ParamRow("SndA", c, "", { ui.setTrack(t, Native.T_SENDA, it) }, Pal.blue)
-        ParamRow("SndB", c, "", { ui.setTrack(t, Native.T_SENDB, it) }, Pal.blue)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Pan", color = Pal.dim, fontSize = 9.sp)
-            HSlider((c + 1f) / 2f, { ui.setTrack(t, Native.T_PAN, it * 2f - 1f) }, Modifier.weight(1f).height(12.dp), Pal.orange, 0.5f)
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            VSlider(c, { ui.setTrack(t, Native.T_VOL, it) }, Modifier.width(34.dp).fillMaxHeight(), t.colorC, 0.85f)
-            val l = ui.snap[Native.SNAP_HDR + t.id * Native.SNAP_TRK]; val r = ui.snap[Native.SNAP_HDR + t.id * Native.SNAP_TRK + 1]
-            Meter(l, r, Modifier.width(12.dp).fillMaxHeight())
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(faderDb(c), color = Pal.text, fontSize = 9.sp)
-                Btn("M", c < 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.yellow) { ui.setTrack(t, Native.T_ACTIVE, if (c > 0.5f) 0f else 1f) }
-                Btn("S", c > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.blue) { ui.setTrack(t, Native.T_SOLO, if (c > 0.5f) 0f else 1f) }
-                if (!t.isGroup) Btn("R", c > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.red) { ui.toggleArm(t) }
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    listOf("A", "·", "B").forEachIndexed { idx, lb ->
-                        Btn(lb, c.toInt() == idx, Modifier.weight(1f).height(20.dp), Pal.orange) { ui.setTrack(t, Native.T_XF, idx.toFloat()) }
-                    }
-                }
+        Chooser(Names.stripType, c[12].toInt(), { ui.setTrack(t, Native.T_STRIP, it.toFloat()) }, Modifier.fillMaxWidth())
+ParamRow("Cut", c[13], "", { ui.setTrack(t, Native.T_CUT, it) }, Pal.orange)
+ParamRow("Res", c[14], "", { ui.setTrack(t, Native.T_RES, it) })
+ParamRow("Drv", c[15], "", { ui.setTrack(t, Native.T_DRIVE, it) }, Pal.red)
+ParamRow("SndA", c[5], "", { ui.setTrack(t, Native.T_SENDA, it) }, Pal.blue)
+ParamRow("SndB", c[6], "", { ui.setTrack(t, Native.T_SENDB, it) }, Pal.blue)
+Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Text("Pan", color = Pal.dim, fontSize = 9.sp)
+    HSlider((c[4] + 1f) / 2f, { ui.setTrack(t, Native.T_PAN, it * 2f - 1f) }, Modifier.weight(1f).height(12.dp), Pal.orange, 0.5f)
+}
+Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    VSlider(c[3], { ui.setTrack(t, Native.T_VOL, it) }, Modifier.width(34.dp).fillMaxHeight(), t.colorC, 0.85f)
+    val l = ui.snap[Native.SNAP_HDR + t.id * Native.SNAP_TRK]; val r = ui.snap[Native.SNAP_HDR + t.id * Native.SNAP_TRK + 1]
+    Meter(l, r, Modifier.width(12.dp).fillMaxHeight())
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(faderDb(c[3]), color = Pal.text, fontSize = 9.sp)
+        Btn("M", c[7] < 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.yellow) { ui.setTrack(t, Native.T_ACTIVE, if (c[7] > 0.5f) 0f else 1f) }
+        Btn("S", c[8] > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.blue) { ui.setTrack(t, Native.T_SOLO, if (c[8] > 0.5f) 0f else 1f) }
+        if (!t.isGroup) Btn("R", c[10] > 0.5f, Modifier.fillMaxWidth().height(22.dp), Pal.red) { ui.toggleArm(t) }
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            listOf("A", "·", "B").forEachIndexed { idx, lb ->
+                Btn(lb, c[9].toInt() == idx, Modifier.weight(1f).height(20.dp), Pal.orange) { ui.setTrack(t, Native.T_XF, idx.toFloat()) }
             }
         }
-        if (t.type == 0) Chooser(Names.monitor, c.toInt(), { ui.setTrack(t, Native.T_MON, it.toFloat()) })
+    }
+}
+if (t.type == 0) Chooser(Names.monitor, c[11].toInt(), { ui.setTrack(t, Native.T_MON, it.toFloat()) })
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Btn("Ren", false, Modifier.weight(1f).height(20.dp)) { ui.selTrack = t.id; ui.dialog = "rename" }
             if (ui.tracks.size > 1) Btn("Del", false, Modifier.weight(1f).height(20.dp), Pal.red) { ui.deleteTrack(t) }
