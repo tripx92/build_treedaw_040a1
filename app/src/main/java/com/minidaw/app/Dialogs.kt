@@ -89,7 +89,7 @@ fun ExportDialog(ui: UiState, onDismiss: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Btn("All (${(end / 4f).toInt()} bars)", true, Modifier.weight(1f).height(24.dp)) { bars = (end / 4f).toInt().coerceAtLeast(1) }
                     Btn("From playhead", false, Modifier.weight(1f).height(24.dp)) {
-                        val s = ui.snap; Native.setArrExportStart(s.toDouble()); bars = ((end - s) / 4f).toInt().coerceAtLeast(1)
+                        val s = ui.beat; Native.setArrExportStart(s.toDouble()); bars = ((end - s) / 4f).toInt().coerceAtLeast(1)
                     }
                 }
             } else Native.setArrExportStart(0.0)
