@@ -246,7 +246,8 @@ class UiState(val ctx: Context, val scope: CoroutineScope) {
     val sessVs = ScrollState(0)
     val arrVs = ScrollState(0)
     var sceneCount by mutableIntStateOf(8)
-    var bpm by mutableFloatStateOf(175f)
+    @set:JvmName("setBpmState") var bpm by mutableFloatStateOf(175f)
+
     var beat by mutableFloatStateOf(0f)
     var playing by mutableStateOf(false)
     var metroOn by mutableStateOf(false)
