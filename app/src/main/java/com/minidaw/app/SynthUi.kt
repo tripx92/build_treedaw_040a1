@@ -145,7 +145,7 @@ private fun AbletonWavetableModule(ui: UiState, t: TrackUi, type: Int) {
                 val peakY = size.height * (0.65f - res * 0.55f)
                 path.moveTo(0f, size.height * 0.65f)
                 path.lineTo((cx - 18f).coerceAtLeast(0f), size.height * 0.65f)
-                path.quadraticTo(cx, peakY, (cx + 14f).coerceAtMost(size.width), size.height * 0.85f)
+                path.quadraticBezierTo(cx, peakY, (cx + 14f).coerceAtMost(size.width), size.height * 0.85f)
                 path.lineTo(size.width, size.height)
                 drawPath(path, Pal.orange, style = Stroke(1.8f))
             }
@@ -368,22 +368,22 @@ private fun ModPage(ui: UiState, t: TrackUi) {
                     if (s == 0) Text(String.format("%+.2f", t.modOut), color = Pal.green, fontSize = 10.sp)
                 }
                 if (ty == 1) {
-                    Chooser(Names.modShapes, m.toInt(), { ui.setMod(t, s, 2, it.toFloat()) })
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Btn(if (m > 0.5f) "Sync" else "Hz", m > 0.5f, Modifier.width(46.dp).height(22.dp)) { ui.setMod(t, s, 3, if (m > 0.5f) 0f else 1f) }
-                        HSlider(m, { ui.setMod(t, s, 1, it) }, Modifier.weight(1f).height(14.dp), Pal.yellow)
-                    }
-                } else if (ty == 2) {
-                    ParamRow("Rate", m, "", { ui.setMod(t, s, 1, it) }, Pal.yellow)
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        for (k in 0..7) {
-                            val st = (m[5 + k] + 1f) / 2f
-                            VSlider(st, { ui.setMod(t, s, 10 + k, it * 2f - 1f) }, Modifier.weight(1f).height(46.dp), Pal.yellow)
-                        }
-                    }
-                } else if (ty == 4) {
-                    ParamRow("Macro", m, "${(m * 100).roundToInt()}%", { ui.setMod(t, s, 4, it) }, Pal.yellow)
-                }
+    Chooser(Names.modShapes, m[2].toInt(), { ui.setMod(t, s, 2, it.toFloat()) })
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Btn(if (m[3] > 0.5f) "Sync" else "Hz", m[3] > 0.5f, Modifier.width(46.dp).height(22.dp)) { ui.setMod(t, s, 3, if (m[3] > 0.5f) 0f else 1f) }
+        HSlider(m[1], { ui.setMod(t, s, 1, it) }, Modifier.weight(1f).height(14.dp), Pal.yellow)
+    }
+} else if (ty == 2) {
+    ParamRow("Rate", m[1], "", { ui.setMod(t, s, 1, it) }, Pal.yellow)
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        for (k in 0..7) {
+            val st = (m[5 + k] + 1f) / 2f
+            VSlider(st, { ui.setMod(t, s, 10 + k, it * 2f - 1f) }, Modifier.weight(1f).height(46.dp), Pal.yellow)
+        }
+    }
+} else if (ty == 4) {
+    ParamRow("Macro", m[4], "${(m[4] * 100).roundToInt()}%", { ui.setMod(t, s, 4, it) }, Pal.yellow)
+}
             }
         }
         Text("MODULATION MATRIX", color = Pal.orange, fontSize = 10.sp)
